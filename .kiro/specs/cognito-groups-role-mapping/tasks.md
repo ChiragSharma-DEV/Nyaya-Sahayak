@@ -1,0 +1,108 @@
+# Implementation Plan
+
+- [-] 1. Write bug condition exploration test
+  - **Property 1: Fault Condition** - Cognito Groups Default to Lawyer Role
+  - **CRITICAL**: This test MUST FAIL on unfixed code - failure confirms the bug exists
+  - **DO NOT attempt to fix the test or the code when it fails**
+  - **NOTE**: This test encodes the expected behavior - it will validate the fix when it passes after implementation
+  - **GOAL**: Surface counterexamples that demonstrate the bug exists
+  - **Scoped PBT Approach**: Scope the property to concrete failing cases - Cognito users with Admin or Judge groups
+  - Test that Cognito-authenticated users with "Admin" or "Judge" groups are incorrectly assigned Role.Lawyer instead of their correct roles
+  - Mock JWT tokens with `cognito:groups` claim containing ["Admin"] and ["Judge"]
+  - Verify that role extraction from `custom:role` (which doesn't exist) defaults to Role.Lawyer
+  - Run test on UNFIXED code
+  - **EXPECTED OUTCOME**: Test FAILS (this is correct - it proves the bug exists)
+  - Document counterexamples found:
+    - Admin user with `cognito:groups: ["Admin"]` gets Role.Lawyer instead of Role.Admin
+    - Judge user with `cognito:groups: ["Judge"]` gets Role.Lawyer instead of Role.Judge
+  - Mark task complete when test is written, run, and failure is documented
+  - _Requirements: 2.1, 2.2_
+
+- [ ] 2. Write preservation property tests (BEFORE implementing fix)
+  - **Property 2: Preservation** - Non-Cognito Authentication Unchanged
+  - **IMPORTANT**: Follow observation-first methodology
+  - Observe behavior on UNFIXED code for non-Cognito authentication flows
+  - Test backend authentication service login flow
+  - Test backend authentication service token refresh
+  - Test backend authentication service session hydration
+  - Test registration flow (should remain unchanged)
+  - Write property-based tests capturing observed behavior patterns from Preservation Requirements
+  - Property-based testing generates many test cases for stronger guarantees
+  - Run tests on UNFIXED code
+  - **EXPECTED OUTCOME**: Tests PASS (this confirms baseline behavior to preserve)
+  - Mark task complete when tests are written, run, and passing on unfixed code
+  - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5_
+
+- [ ] 3. Fix for Cognito Groups Role Mapping
+
+  - [ ] 3.1 Create mapCognitoGroupsToRole utility function
+    - Add function near top of AuthContext.tsx after imports
+    - Accept groups parameter of type `string[] | undefined`
+    - Return Role.Lawyer as default if groups is undefined or empty
+    - Implement case-insensitive group name matching
+    - Implement priority order: Admin > Judge > Lawyer
+    - Return Role.Admin if groups contains "admin" (case-insensitive)
+    - Return Role.Judge if groups contains "judge" (case-insensitive)
+    - Return Role.Lawyer if groups contains "lawyer" (case-insensitive)
+    - Return Role.Lawyer as default for unrecognized groups
+    - _Bug_Condition: isBugCondition(input) where input.authMethod == 'cognito' AND input.cognitoGroups.length > 0 AND (input.cognitoGroups CONTAINS 'Admin' OR 'Judge') AND input.jwtPayload['custom:role'] == undefined_
+    - _Expected_Behavior: mapCognitoGroupsToRole(["Admin"]) returns Role.Admin, mapCognitoGroupsToRole(["Judge"]) returns Role.Judge, mapCognitoGroupsToRole(["Lawyer"]) returns Role.Lawyer_
+    - _Preservation: Non-Cognito authentication flows must remain unchanged_
+    - _Requirements: 2.1, 2.2, 2.3, 2.4_
+
+  - [ ] 3.2 Update hydrateSession function to use cognito:groups claim
+    - Locate hydrateSession function (around line 140)
+    - Update JWT payload type definition to include `'cognito:groups'?: string[]`
+    - Remove `'custom:role'?: string` from type definition
+    - Replace role extraction logic: change from `(payload?.['custom:role'] as Role | undefined) ?? ('lawyer' as Role)` to `mapCognitoGroupsToRole(payload?.['cognito:groups'])`
+    - Ensure change only affects Cognito authentication path (protected by cognitoClient.isEnabled() check)
+    - _Bug_Condition: isBugCondition(input) where session hydration reads from custom:role instead of cognito:groups_
+    - _Expected_Behavior: Role extracted from cognito:groups claim using mapCognitoGroupsToRole function_
+    - _Preservation: Non-Cognito session hydration must remain unchanged_
+    - _Requirements: 2.1, 2.2, 2.3, 2.4, 3.1, 3.2_
+
+  - [ ] 3.3 Update login function to use cognito:groups claim
+    - Locate login function (around line 210)
+    - Update JWT payload type definition to include `'cognito:groups'?: string[]`
+    - Remove `'custom:role'?: string` from type definition
+    - Replace role extraction logic: change from `(jwtPayload?.['custom:role'] as Role | undefined) ?? ('lawyer' as Role)` to `mapCognitoGroupsToRole(jwtPayload?.['cognito:groups'])`
+    - Ensure change only affects Cognito authentication path (protected by cognitoClient.isEnabled() check)
+    - _Bug_Condition: isBugCondition(input) where login reads from custom:role instead of cognito:groups_
+    - _Expected_Behavior: Role extracted from cognito:groups claim using mapCognitoGroupsToRole function_
+    - _Preservation: Non-Cognito login must remain unchanged_
+    - _Requirements: 2.1, 2.2, 2.3, 2.4, 3.1, 3.2_
+
+  - [ ] 3.4 Verify bug condition exploration test now passes
+    - **Property 1: Expected Behavior** - Cognito Groups Map to Correct Roles
+    - **IMPORTANT**: Re-run the SAME test from task 1 - do NOT write a new test
+    - The test from task 1 encodes the expected behavior
+    - When this test passes, it confirms the expected behavior is satisfied
+    - Run bug condition exploration test from step 1
+    - Verify Admin group maps to Role.Admin
+    - Verify Judge group maps to Role.Judge
+    - Verify Lawyer group maps to Role.Lawyer
+    - Verify empty/undefined groups default to Role.Lawyer
+    - **EXPECTED OUTCOME**: Test PASSES (confirms bug is fixed)
+    - _Requirements: 2.1, 2.2, 2.3, 2.4_
+
+  - [ ] 3.5 Verify preservation tests still pass
+    - **Property 2: Preservation** - Non-Cognito Authentication Unchanged
+    - **IMPORTANT**: Re-run the SAME tests from task 2 - do NOT write new tests
+    - Run preservation property tests from step 2
+    - Verify backend authentication service login works exactly as before
+    - Verify backend authentication service token refresh works exactly as before
+    - Verify backend authentication service session hydration works exactly as before
+    - Verify registration flow works exactly as before
+    - **EXPECTED OUTCOME**: Tests PASS (confirms no regressions)
+    - Confirm all tests still pass after fix (no regressions)
+    - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5_
+
+- [ ] 4. Checkpoint - Ensure all tests pass
+  - Run all unit tests for mapCognitoGroupsToRole utility function
+  - Run all property-based tests for role mapping and preservation
+  - Run all integration tests for Cognito authentication flows
+  - Verify Admin users can access Legal Research feature
+  - Verify Judge users can access Legal Research feature
+  - Verify Lawyer users cannot access Legal Research feature
+  - Verify non-Cognito authentication continues to work unchanged
+  - Ensure all tests pass, ask the user if questions arise

@@ -1,0 +1,26 @@
+{
+  "name": "@nyaya/infrastructure",
+  "version": "1.0.0",
+  "description": "AWS CDK Infrastructure for Nyaya-Sahayak",
+  "bin": {
+    "infrastructure": "bin/infrastructure.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc -w",
+    "cdk": "cdk"
+  },
+  "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.1004.0",
+    "@aws-sdk/client-dynamodb": "^3.1004.0",
+    "@types/uuid": "^10.0.0",
+    "aws-cdk-lib": "^2.100.0",
+    "constructs": "^10.0.0",
+    "uuid": "^13.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.35",
+    "aws-cdk": "^2.100.0",
+    "typescript": "^5.0.0"
+  }
+}

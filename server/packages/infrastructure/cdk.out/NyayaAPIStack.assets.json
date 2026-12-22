@@ -1,0 +1,21 @@
+{
+  "version": "52.0.0",
+  "files": {
+    "ad246ed314c6709e7f4c4100bc71ecf07a02a98a5de5e1efca58568e585c9589": {
+      "displayName": "NyayaAPIStack Template",
+      "source": {
+        "path": "NyayaAPIStack.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "185472107623-us-east-1-627f9349": {
+          "bucketName": "cdk-hnb659fds-assets-185472107623-us-east-1",
+          "objectKey": "ad246ed314c6709e7f4c4100bc71ecf07a02a98a5de5e1efca58568e585c9589.json",
+          "region": "us-east-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::185472107623:role/cdk-hnb659fds-file-publishing-role-185472107623-us-east-1"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

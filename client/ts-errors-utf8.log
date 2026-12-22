@@ -1,0 +1,8 @@
+﻿src/features/document-management/components/DocumentList/DocumentList.tsx(14,50): error TS2307: Cannot find module '@shared/components/ui' or its corresponding type declarations.
+src/features/document-management/components/DocumentList/DocumentList.tsx(75,26): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/features/document-management/components/DocumentList/DocumentList.tsx(88,26): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/features/document-management/components/DocumentList/DocumentList.tsx(97,26): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/features/document-management/components/DocumentList/DocumentList.tsx(107,26): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/features/document-management/components/DocumentList/DocumentList.tsx(117,26): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/features/document-management/components/DocumentList/DocumentList.tsx(123,26): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/features/document-management/components/DocumentList/DocumentList.tsx(193,32): error TS7006: Parameter 'row' implicitly has an 'any' type.

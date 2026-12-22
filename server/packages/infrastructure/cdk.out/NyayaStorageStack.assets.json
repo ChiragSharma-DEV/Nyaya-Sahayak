@@ -1,0 +1,21 @@
+{
+  "version": "52.0.0",
+  "files": {
+    "49a9714cfe137cfa8ffbee084e9e4476a6427b88158bfa6cee10c5b0fb13cb24": {
+      "displayName": "NyayaStorageStack Template",
+      "source": {
+        "path": "NyayaStorageStack.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "185472107623-us-east-1-9a89d900": {
+          "bucketName": "cdk-hnb659fds-assets-185472107623-us-east-1",
+          "objectKey": "49a9714cfe137cfa8ffbee084e9e4476a6427b88158bfa6cee10c5b0fb13cb24.json",
+          "region": "us-east-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::185472107623:role/cdk-hnb659fds-file-publishing-role-185472107623-us-east-1"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

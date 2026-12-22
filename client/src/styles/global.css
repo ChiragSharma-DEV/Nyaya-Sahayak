@@ -1,0 +1,23 @@
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 8px;
+  z-index: 1300;
+  border-radius: 8px;
+  background: #0b5fff;
+  color: #ffffff;
+  padding: 10px 12px;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  left: 8px;
+}

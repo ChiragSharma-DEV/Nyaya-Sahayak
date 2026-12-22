@@ -1,0 +1,1656 @@
+{
+ "Resources": {
+  "NyayaAPI094A1695": {
+   "Type": "AWS::ApiGateway::RestApi",
+   "Properties": {
+    "Name": "Nyaya-Sahayak API"
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Resource"
+   }
+  },
+  "NyayaAPICloudWatchRole0CB597F9": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "apigateway.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AmazonAPIGatewayPushToCloudWatchLogs"
+       ]
+      ]
+     }
+    ]
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/CloudWatchRole/Resource"
+   }
+  },
+  "NyayaAPIAccount3A88D08D": {
+   "Type": "AWS::ApiGateway::Account",
+   "Properties": {
+    "CloudWatchRoleArn": {
+     "Fn::GetAtt": [
+      "NyayaAPICloudWatchRole0CB597F9",
+      "Arn"
+     ]
+    }
+   },
+   "DependsOn": [
+    "NyayaAPI094A1695"
+   ],
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Account"
+   }
+  },
+  "NyayaAPIDeployment9CF4E049f314cd3379983d50230f0d37e61706df": {
+   "Type": "AWS::ApiGateway::Deployment",
+   "Properties": {
+    "Description": "Automatically created by the RestApi construct",
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    }
+   },
+   "DependsOn": [
+    "NyayaAPIAccessDeniedWithCors63E56239",
+    "NyayaAPIanalysiscontradictionsidGETAC063426",
+    "NyayaAPIanalysiscontradictionsidOPTIONS8FE75EDF",
+    "NyayaAPIanalysiscontradictionsidAA20815B",
+    "NyayaAPIanalysiscontradictionsOPTIONSB6359774",
+    "NyayaAPIanalysiscontradictionsPOST03B15243",
+    "NyayaAPIanalysiscontradictions1278646D",
+    "NyayaAPIanalysisOPTIONS6AD4046D",
+    "NyayaAPIanalysisE9B7CF37",
+    "NyayaAPIdocumentsGET8BDA47B9",
+    "NyayaAPIdocumentsOPTIONS9358F6B7",
+    "NyayaAPIdocumentsPOSTECBDCF11",
+    "NyayaAPIdocuments8A074079",
+    "NyayaAPIdocumentsuploadurlOPTIONS0D2FF3A7",
+    "NyayaAPIdocumentsuploadurlPOSTA4417A89",
+    "NyayaAPIdocumentsuploadurl259CF891",
+    "NyayaAPIdraftsOPTIONSA14D9FB6",
+    "NyayaAPIdraftsPOST256BB189",
+    "NyayaAPIdrafts80058443",
+    "NyayaAPIOPTIONSDEE36B43",
+    "NyayaAPIresearchOPTIONS63097434",
+    "NyayaAPIresearchF0F0D689",
+    "NyayaAPIresearchOPTIONS685A4F1F",
+    "NyayaAPIresearchPOST69DCCF1A",
+    "NyayaAPIresearch04E77666",
+    "NyayaAPItranslateOPTIONSC5D61D51",
+    "NyayaAPItranslatePOST8304B207",
+    "NyayaAPItranslateE8381537",
+    "NyayaAPIDefault4xxWithCors9FFDFA77",
+    "NyayaAPIDefault5xxWithCors48D252BF",
+    "NyayaAPIUnauthorizedWithCors57EEE995"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Deployment/Resource",
+    "aws:cdk:do-not-refactor": true
+   }
+  },
+  "NyayaAPIDeploymentStageprodFCF7179C": {
+   "Type": "AWS::ApiGateway::Stage",
+   "Properties": {
+    "DeploymentId": {
+     "Ref": "NyayaAPIDeployment9CF4E049f314cd3379983d50230f0d37e61706df"
+    },
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    },
+    "StageName": "prod"
+   },
+   "DependsOn": [
+    "NyayaAPIAccount3A88D08D"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/DeploymentStage.prod/Resource"
+   }
+  },
+  "NyayaAPIOPTIONSDEE36B43": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,X-Amz-User-Agent,Authorization'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Fn::GetAtt": [
+      "NyayaAPI094A1695",
+      "RootResourceId"
+     ]
+    },
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/OPTIONS/Resource"
+   }
+  },
+  "NyayaAPIdocuments8A074079": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Fn::GetAtt": [
+      "NyayaAPI094A1695",
+      "RootResourceId"
+     ]
+    },
+    "PathPart": "documents",
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/documents/Resource"
+   }
+  },
+  "NyayaAPIdocumentsOPTIONS9358F6B7": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,X-Amz-User-Agent,Authorization'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "NyayaAPIdocuments8A074079"
+    },
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/documents/OPTIONS/Resource"
+   }
+  },
+  "NyayaAPIdocumentsPOSTApiPermissionNyayaAPIStackNyayaAPI1F660DA0POSTdocuments20FC9D9B": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::ImportValue": "NyayaComputeStack:ExportsOutputFnGetAttUploadHandler4CB020C5Arn84E57C1A"
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:185472107623:",
+       {
+        "Ref": "NyayaAPI094A1695"
+       },
+       "/",
+       {
+        "Ref": "NyayaAPIDeploymentStageprodFCF7179C"
+       },
+       "/POST/documents"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/documents/POST/ApiPermission.NyayaAPIStackNyayaAPI1F660DA0.POST..documents"
+   }
+  },
+  "NyayaAPIdocumentsPOSTApiPermissionTestNyayaAPIStackNyayaAPI1F660DA0POSTdocuments718837C4": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::ImportValue": "NyayaComputeStack:ExportsOutputFnGetAttUploadHandler4CB020C5Arn84E57C1A"
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:185472107623:",
+       {
+        "Ref": "NyayaAPI094A1695"
+       },
+       "/test-invoke-stage/POST/documents"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/documents/POST/ApiPermission.Test.NyayaAPIStackNyayaAPI1F660DA0.POST..documents"
+   }
+  },
+  "NyayaAPIdocumentsPOSTECBDCF11": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "NONE",
+    "HttpMethod": "POST",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:us-east-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::ImportValue": "NyayaComputeStack:ExportsOutputFnGetAttUploadHandler4CB020C5Arn84E57C1A"
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "NyayaAPIdocuments8A074079"
+    },
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/documents/POST/Resource"
+   }
+  },
+  "NyayaAPIdocumentsGETApiPermissionNyayaAPIStackNyayaAPI1F660DA0GETdocuments81CFC926": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::ImportValue": "NyayaComputeStack:ExportsOutputFnGetAttListDocuments42FD3731Arn8F487C19"
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:185472107623:",
+       {
+        "Ref": "NyayaAPI094A1695"
+       },
+       "/",
+       {
+        "Ref": "NyayaAPIDeploymentStageprodFCF7179C"
+       },
+       "/GET/documents"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/documents/GET/ApiPermission.NyayaAPIStackNyayaAPI1F660DA0.GET..documents"
+   }
+  },
+  "NyayaAPIdocumentsGETApiPermissionTestNyayaAPIStackNyayaAPI1F660DA0GETdocuments53B058A9": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::ImportValue": "NyayaComputeStack:ExportsOutputFnGetAttListDocuments42FD3731Arn8F487C19"
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:185472107623:",
+       {
+        "Ref": "NyayaAPI094A1695"
+       },
+       "/test-invoke-stage/GET/documents"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/documents/GET/ApiPermission.Test.NyayaAPIStackNyayaAPI1F660DA0.GET..documents"
+   }
+  },
+  "NyayaAPIdocumentsGET8BDA47B9": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "NONE",
+    "HttpMethod": "GET",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:us-east-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::ImportValue": "NyayaComputeStack:ExportsOutputFnGetAttListDocuments42FD3731Arn8F487C19"
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "NyayaAPIdocuments8A074079"
+    },
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/documents/GET/Resource"
+   }
+  },
+  "NyayaAPIdocumentsuploadurl259CF891": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Ref": "NyayaAPIdocuments8A074079"
+    },
+    "PathPart": "upload-url",
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/documents/upload-url/Resource"
+   }
+  },
+  "NyayaAPIdocumentsuploadurlOPTIONS0D2FF3A7": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,X-Amz-User-Agent,Authorization'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "NyayaAPIdocumentsuploadurl259CF891"
+    },
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/documents/upload-url/OPTIONS/Resource"
+   }
+  },
+  "NyayaAPIdocumentsuploadurlPOSTApiPermissionNyayaAPIStackNyayaAPI1F660DA0POSTdocumentsuploadurl3BA30A2B": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::ImportValue": "NyayaComputeStack:ExportsOutputFnGetAttGetUploadUrl9DDEF208ArnF126400E"
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:185472107623:",
+       {
+        "Ref": "NyayaAPI094A1695"
+       },
+       "/",
+       {
+        "Ref": "NyayaAPIDeploymentStageprodFCF7179C"
+       },
+       "/POST/documents/upload-url"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/documents/upload-url/POST/ApiPermission.NyayaAPIStackNyayaAPI1F660DA0.POST..documents.upload-url"
+   }
+  },
+  "NyayaAPIdocumentsuploadurlPOSTApiPermissionTestNyayaAPIStackNyayaAPI1F660DA0POSTdocumentsuploadurlCF5B6928": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::ImportValue": "NyayaComputeStack:ExportsOutputFnGetAttGetUploadUrl9DDEF208ArnF126400E"
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:185472107623:",
+       {
+        "Ref": "NyayaAPI094A1695"
+       },
+       "/test-invoke-stage/POST/documents/upload-url"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/documents/upload-url/POST/ApiPermission.Test.NyayaAPIStackNyayaAPI1F660DA0.POST..documents.upload-url"
+   }
+  },
+  "NyayaAPIdocumentsuploadurlPOSTA4417A89": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "NONE",
+    "HttpMethod": "POST",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:us-east-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::ImportValue": "NyayaComputeStack:ExportsOutputFnGetAttGetUploadUrl9DDEF208ArnF126400E"
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "NyayaAPIdocumentsuploadurl259CF891"
+    },
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/documents/upload-url/POST/Resource"
+   }
+  },
+  "NyayaAPIanalysisE9B7CF37": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Fn::GetAtt": [
+      "NyayaAPI094A1695",
+      "RootResourceId"
+     ]
+    },
+    "PathPart": "analysis",
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/analysis/Resource"
+   }
+  },
+  "NyayaAPIanalysisOPTIONS6AD4046D": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,X-Amz-User-Agent,Authorization'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "NyayaAPIanalysisE9B7CF37"
+    },
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/analysis/OPTIONS/Resource"
+   }
+  },
+  "NyayaAPIanalysiscontradictions1278646D": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Ref": "NyayaAPIanalysisE9B7CF37"
+    },
+    "PathPart": "contradictions",
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/analysis/contradictions/Resource"
+   }
+  },
+  "NyayaAPIanalysiscontradictionsOPTIONSB6359774": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,X-Amz-User-Agent,Authorization'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "NyayaAPIanalysiscontradictions1278646D"
+    },
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/analysis/contradictions/OPTIONS/Resource"
+   }
+  },
+  "NyayaAPIanalysiscontradictionsPOSTApiPermissionNyayaAPIStackNyayaAPI1F660DA0POSTanalysiscontradictionsFF70A652": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::ImportValue": "NyayaComputeStack:ExportsOutputFnGetAttContradictionAnalyzer8ECA4235ArnB9C2FE52"
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:185472107623:",
+       {
+        "Ref": "NyayaAPI094A1695"
+       },
+       "/",
+       {
+        "Ref": "NyayaAPIDeploymentStageprodFCF7179C"
+       },
+       "/POST/analysis/contradictions"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/analysis/contradictions/POST/ApiPermission.NyayaAPIStackNyayaAPI1F660DA0.POST..analysis.contradictions"
+   }
+  },
+  "NyayaAPIanalysiscontradictionsPOSTApiPermissionTestNyayaAPIStackNyayaAPI1F660DA0POSTanalysiscontradictions9334C9AD": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::ImportValue": "NyayaComputeStack:ExportsOutputFnGetAttContradictionAnalyzer8ECA4235ArnB9C2FE52"
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:185472107623:",
+       {
+        "Ref": "NyayaAPI094A1695"
+       },
+       "/test-invoke-stage/POST/analysis/contradictions"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/analysis/contradictions/POST/ApiPermission.Test.NyayaAPIStackNyayaAPI1F660DA0.POST..analysis.contradictions"
+   }
+  },
+  "NyayaAPIanalysiscontradictionsPOST03B15243": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "NONE",
+    "HttpMethod": "POST",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:us-east-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::ImportValue": "NyayaComputeStack:ExportsOutputFnGetAttContradictionAnalyzer8ECA4235ArnB9C2FE52"
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "NyayaAPIanalysiscontradictions1278646D"
+    },
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/analysis/contradictions/POST/Resource"
+   }
+  },
+  "NyayaAPIanalysiscontradictionsidAA20815B": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Ref": "NyayaAPIanalysiscontradictions1278646D"
+    },
+    "PathPart": "{id}",
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/analysis/contradictions/{id}/Resource"
+   }
+  },
+  "NyayaAPIanalysiscontradictionsidOPTIONS8FE75EDF": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,X-Amz-User-Agent,Authorization'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "NyayaAPIanalysiscontradictionsidAA20815B"
+    },
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/analysis/contradictions/{id}/OPTIONS/Resource"
+   }
+  },
+  "NyayaAPIanalysiscontradictionsidGETApiPermissionNyayaAPIStackNyayaAPI1F660DA0GETanalysiscontradictionsidA567E2D8": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::ImportValue": "NyayaComputeStack:ExportsOutputFnGetAttContradictionAnalyzer8ECA4235ArnB9C2FE52"
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:185472107623:",
+       {
+        "Ref": "NyayaAPI094A1695"
+       },
+       "/",
+       {
+        "Ref": "NyayaAPIDeploymentStageprodFCF7179C"
+       },
+       "/GET/analysis/contradictions/*"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/analysis/contradictions/{id}/GET/ApiPermission.NyayaAPIStackNyayaAPI1F660DA0.GET..analysis.contradictions.{id}"
+   }
+  },
+  "NyayaAPIanalysiscontradictionsidGETApiPermissionTestNyayaAPIStackNyayaAPI1F660DA0GETanalysiscontradictionsid769A5D32": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::ImportValue": "NyayaComputeStack:ExportsOutputFnGetAttContradictionAnalyzer8ECA4235ArnB9C2FE52"
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:185472107623:",
+       {
+        "Ref": "NyayaAPI094A1695"
+       },
+       "/test-invoke-stage/GET/analysis/contradictions/*"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/analysis/contradictions/{id}/GET/ApiPermission.Test.NyayaAPIStackNyayaAPI1F660DA0.GET..analysis.contradictions.{id}"
+   }
+  },
+  "NyayaAPIanalysiscontradictionsidGETAC063426": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "NONE",
+    "HttpMethod": "GET",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:us-east-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::ImportValue": "NyayaComputeStack:ExportsOutputFnGetAttContradictionAnalyzer8ECA4235ArnB9C2FE52"
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "NyayaAPIanalysiscontradictionsidAA20815B"
+    },
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/analysis/contradictions/{id}/GET/Resource"
+   }
+  },
+  "NyayaAPIresearchF0F0D689": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Fn::GetAtt": [
+      "NyayaAPI094A1695",
+      "RootResourceId"
+     ]
+    },
+    "PathPart": "research",
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/research/Resource"
+   }
+  },
+  "NyayaAPIresearchOPTIONS63097434": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,X-Amz-User-Agent,Authorization'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "NyayaAPIresearchF0F0D689"
+    },
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/research/OPTIONS/Resource"
+   }
+  },
+  "NyayaAPIresearch04E77666": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Ref": "NyayaAPIresearchF0F0D689"
+    },
+    "PathPart": "search",
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/research/search/Resource"
+   }
+  },
+  "NyayaAPIresearchOPTIONS685A4F1F": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,X-Amz-User-Agent,Authorization'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "NyayaAPIresearch04E77666"
+    },
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/research/search/OPTIONS/Resource"
+   }
+  },
+  "NyayaAPIresearchPOSTApiPermissionNyayaAPIStackNyayaAPI1F660DA0POSTresearchsearch6E4080CA": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::ImportValue": "NyayaComputeStack:ExportsOutputFnGetAttLegalResearchHandlerEFB2C619Arn95B37AB9"
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:185472107623:",
+       {
+        "Ref": "NyayaAPI094A1695"
+       },
+       "/",
+       {
+        "Ref": "NyayaAPIDeploymentStageprodFCF7179C"
+       },
+       "/POST/research/search"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/research/search/POST/ApiPermission.NyayaAPIStackNyayaAPI1F660DA0.POST..research.search"
+   }
+  },
+  "NyayaAPIresearchPOSTApiPermissionTestNyayaAPIStackNyayaAPI1F660DA0POSTresearchsearch46A8DFF3": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::ImportValue": "NyayaComputeStack:ExportsOutputFnGetAttLegalResearchHandlerEFB2C619Arn95B37AB9"
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:185472107623:",
+       {
+        "Ref": "NyayaAPI094A1695"
+       },
+       "/test-invoke-stage/POST/research/search"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/research/search/POST/ApiPermission.Test.NyayaAPIStackNyayaAPI1F660DA0.POST..research.search"
+   }
+  },
+  "NyayaAPIresearchPOST69DCCF1A": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "NONE",
+    "HttpMethod": "POST",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:us-east-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::ImportValue": "NyayaComputeStack:ExportsOutputFnGetAttLegalResearchHandlerEFB2C619Arn95B37AB9"
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "NyayaAPIresearch04E77666"
+    },
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/research/search/POST/Resource"
+   }
+  },
+  "NyayaAPIdrafts80058443": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Fn::GetAtt": [
+      "NyayaAPI094A1695",
+      "RootResourceId"
+     ]
+    },
+    "PathPart": "drafts",
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/drafts/Resource"
+   }
+  },
+  "NyayaAPIdraftsOPTIONSA14D9FB6": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,X-Amz-User-Agent,Authorization'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "NyayaAPIdrafts80058443"
+    },
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/drafts/OPTIONS/Resource"
+   }
+  },
+  "NyayaAPIdraftsPOSTApiPermissionNyayaAPIStackNyayaAPI1F660DA0POSTdraftsA604C400": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::ImportValue": "NyayaComputeStack:ExportsOutputFnGetAttDraftGenerator9EC516C6ArnDD8A6FA9"
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:185472107623:",
+       {
+        "Ref": "NyayaAPI094A1695"
+       },
+       "/",
+       {
+        "Ref": "NyayaAPIDeploymentStageprodFCF7179C"
+       },
+       "/POST/drafts"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/drafts/POST/ApiPermission.NyayaAPIStackNyayaAPI1F660DA0.POST..drafts"
+   }
+  },
+  "NyayaAPIdraftsPOSTApiPermissionTestNyayaAPIStackNyayaAPI1F660DA0POSTdrafts46769425": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::ImportValue": "NyayaComputeStack:ExportsOutputFnGetAttDraftGenerator9EC516C6ArnDD8A6FA9"
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:185472107623:",
+       {
+        "Ref": "NyayaAPI094A1695"
+       },
+       "/test-invoke-stage/POST/drafts"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/drafts/POST/ApiPermission.Test.NyayaAPIStackNyayaAPI1F660DA0.POST..drafts"
+   }
+  },
+  "NyayaAPIdraftsPOST256BB189": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "NONE",
+    "HttpMethod": "POST",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:us-east-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::ImportValue": "NyayaComputeStack:ExportsOutputFnGetAttDraftGenerator9EC516C6ArnDD8A6FA9"
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "NyayaAPIdrafts80058443"
+    },
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/drafts/POST/Resource"
+   }
+  },
+  "NyayaAPItranslateE8381537": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Fn::GetAtt": [
+      "NyayaAPI094A1695",
+      "RootResourceId"
+     ]
+    },
+    "PathPart": "translate",
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/translate/Resource"
+   }
+  },
+  "NyayaAPItranslateOPTIONSC5D61D51": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,X-Amz-User-Agent,Authorization'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "NyayaAPItranslateE8381537"
+    },
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/translate/OPTIONS/Resource"
+   }
+  },
+  "NyayaAPItranslatePOSTApiPermissionNyayaAPIStackNyayaAPI1F660DA0POSTtranslateC8ECD147": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::ImportValue": "NyayaComputeStack:ExportsOutputFnGetAttTranslationHandler135068CCArn9EDC30F4"
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:185472107623:",
+       {
+        "Ref": "NyayaAPI094A1695"
+       },
+       "/",
+       {
+        "Ref": "NyayaAPIDeploymentStageprodFCF7179C"
+       },
+       "/POST/translate"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/translate/POST/ApiPermission.NyayaAPIStackNyayaAPI1F660DA0.POST..translate"
+   }
+  },
+  "NyayaAPItranslatePOSTApiPermissionTestNyayaAPIStackNyayaAPI1F660DA0POSTtranslateEF707113": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::ImportValue": "NyayaComputeStack:ExportsOutputFnGetAttTranslationHandler135068CCArn9EDC30F4"
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:185472107623:",
+       {
+        "Ref": "NyayaAPI094A1695"
+       },
+       "/test-invoke-stage/POST/translate"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/translate/POST/ApiPermission.Test.NyayaAPIStackNyayaAPI1F660DA0.POST..translate"
+   }
+  },
+  "NyayaAPItranslatePOST8304B207": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "NONE",
+    "HttpMethod": "POST",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:us-east-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::ImportValue": "NyayaComputeStack:ExportsOutputFnGetAttTranslationHandler135068CCArn9EDC30F4"
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "NyayaAPItranslateE8381537"
+    },
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default/translate/POST/Resource"
+   }
+  },
+  "NyayaAPIDefault4xxWithCors9FFDFA77": {
+   "Type": "AWS::ApiGateway::GatewayResponse",
+   "Properties": {
+    "ResponseParameters": {
+     "gatewayresponse.header.Access-Control-Allow-Origin": "'*'",
+     "gatewayresponse.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Amz-Date,X-Api-Key,X-Amz-Security-Token'",
+     "gatewayresponse.header.Access-Control-Allow-Methods": "'GET,POST,PUT,DELETE,OPTIONS'"
+    },
+    "ResponseType": "DEFAULT_4XX",
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default4xxWithCors/Resource"
+   }
+  },
+  "NyayaAPIDefault5xxWithCors48D252BF": {
+   "Type": "AWS::ApiGateway::GatewayResponse",
+   "Properties": {
+    "ResponseParameters": {
+     "gatewayresponse.header.Access-Control-Allow-Origin": "'*'",
+     "gatewayresponse.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Amz-Date,X-Api-Key,X-Amz-Security-Token'",
+     "gatewayresponse.header.Access-Control-Allow-Methods": "'GET,POST,PUT,DELETE,OPTIONS'"
+    },
+    "ResponseType": "DEFAULT_5XX",
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/Default5xxWithCors/Resource"
+   }
+  },
+  "NyayaAPIUnauthorizedWithCors57EEE995": {
+   "Type": "AWS::ApiGateway::GatewayResponse",
+   "Properties": {
+    "ResponseParameters": {
+     "gatewayresponse.header.Access-Control-Allow-Origin": "'*'",
+     "gatewayresponse.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Amz-Date,X-Api-Key,X-Amz-Security-Token'",
+     "gatewayresponse.header.Access-Control-Allow-Methods": "'GET,POST,PUT,DELETE,OPTIONS'"
+    },
+    "ResponseType": "UNAUTHORIZED",
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/UnauthorizedWithCors/Resource"
+   }
+  },
+  "NyayaAPIAccessDeniedWithCors63E56239": {
+   "Type": "AWS::ApiGateway::GatewayResponse",
+   "Properties": {
+    "ResponseParameters": {
+     "gatewayresponse.header.Access-Control-Allow-Origin": "'*'",
+     "gatewayresponse.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Amz-Date,X-Api-Key,X-Amz-Security-Token'",
+     "gatewayresponse.header.Access-Control-Allow-Methods": "'GET,POST,PUT,DELETE,OPTIONS'"
+    },
+    "ResponseType": "ACCESS_DENIED",
+    "RestApiId": {
+     "Ref": "NyayaAPI094A1695"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/NyayaAPI/AccessDeniedWithCors/Resource"
+   }
+  },
+  "CDKMetadata": {
+   "Type": "AWS::CDK::Metadata",
+   "Properties": {
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/12OXW7CQAyEz8L7xpSoPQClUp9Qq+UAldkYatg/xd5GKMrdUVhaoT7584zsmRba5xU8LXCQxnXnxvMexp2iOxtLkkrvyOAgXyNmPqLSgBcYLYmuM5vNIT7g2rlUopo3yj5dAkWd1Ydtp3ikWavw+/8VhcyW9Dt1s3mnv/QaUvm9NrAkOUW5ef+kyTAGGG3y9TJ5mozHsO8QNof4SX1gEU5xmu2PornoZGLqCE6y/GlfoIXV4iTMTV+iciCwdV4BjxR/aCoBAAA="
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaAPIStack/CDKMetadata/Default"
+   }
+  }
+ },
+ "Outputs": {
+  "NyayaAPIEndpoint0220DFEC": {
+   "Value": {
+    "Fn::Join": [
+     "",
+     [
+      "https://",
+      {
+       "Ref": "NyayaAPI094A1695"
+      },
+      ".execute-api.us-east-1.",
+      {
+       "Ref": "AWS::URLSuffix"
+      },
+      "/",
+      {
+       "Ref": "NyayaAPIDeploymentStageprodFCF7179C"
+      },
+      "/"
+     ]
+    ]
+   }
+  },
+  "ApiUrl": {
+   "Value": {
+    "Fn::Join": [
+     "",
+     [
+      "https://",
+      {
+       "Ref": "NyayaAPI094A1695"
+      },
+      ".execute-api.us-east-1.",
+      {
+       "Ref": "AWS::URLSuffix"
+      },
+      "/",
+      {
+       "Ref": "NyayaAPIDeploymentStageprodFCF7179C"
+      },
+      "/"
+     ]
+    ]
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

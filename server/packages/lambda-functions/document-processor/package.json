@@ -1,0 +1,11 @@
+{
+  "name": "@nyaya/document-processor",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@nyaya/shared": "^1.0.0"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.0"
+  }
+}

@@ -1,0 +1,9 @@
+
+E:\Nyaya S\Nyaya-Sahayak\src\features\contradiction-analysis\components\ContradictionReportViewer.tsx
+  16:1  error  `@mui/material/Tooltip` import should occur after import of `@mui/material/Stack`  import/order
+  17:1  error  `@mui/material/Collapse` import should occur after import of `@mui/material/Chip`  import/order
+  22:8  error  'IconButton' is defined but never used                                             @typescript-eslint/no-unused-vars
+
+✖ 3 problems (3 errors, 0 warnings)
+  2 errors and 0 warnings potentially fixable with the `--fix` option.
+

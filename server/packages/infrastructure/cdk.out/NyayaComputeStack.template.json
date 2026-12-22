@@ -1,0 +1,1519 @@
+{
+ "Resources": {
+  "UploadHandlerServiceRole8CD4AA9A": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaComputeStack/UploadHandler/ServiceRole/Resource"
+   }
+  },
+  "UploadHandlerServiceRoleDefaultPolicy63BF30CF": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "s3:GetObject*",
+        "s3:GetBucket*",
+        "s3:List*",
+        "s3:DeleteObject*",
+        "s3:PutObject",
+        "s3:PutObjectLegalHold",
+        "s3:PutObjectRetention",
+        "s3:PutObjectTagging",
+        "s3:PutObjectVersionTagging",
+        "s3:Abort*"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttDocumentBucketAE41E5A9ArnF6A03022"
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttDocumentBucketAE41E5A9ArnF6A03022"
+           },
+           "/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "kms:Decrypt",
+        "kms:DescribeKey",
+        "kms:Encrypt",
+        "kms:ReEncrypt*",
+        "kms:GenerateDataKey*"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttNyayaEncryptionKeyDC0393EAArnA874BC43"
+       }
+      },
+      {
+       "Action": [
+        "dynamodb:BatchGetItem",
+        "dynamodb:Query",
+        "dynamodb:GetItem",
+        "dynamodb:Scan",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:BatchWriteItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:DescribeTable"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttDocumentsTable7E808EE5Arn0820EA25"
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttDocumentsTable7E808EE5Arn0820EA25"
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "dynamodb:GetRecords",
+        "dynamodb:GetShardIterator"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttDocumentsTable7E808EE5Arn0820EA25"
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttDocumentsTable7E808EE5Arn0820EA25"
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "UploadHandlerServiceRoleDefaultPolicy63BF30CF",
+    "Roles": [
+     {
+      "Ref": "UploadHandlerServiceRole8CD4AA9A"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaComputeStack/UploadHandler/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "UploadHandler4CB020C5": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-185472107623-us-east-1",
+     "S3Key": "dd93fca1a44d4ae3660a465456cdc583b3e576aee3ab35d65763d2254ba850da.zip"
+    },
+    "Environment": {
+     "Variables": {
+      "DOCUMENTS_TABLE": {
+       "Fn::ImportValue": "NyayaStorageStack:ExportsOutputRefDocumentsTable7E808EE5AF045745"
+      },
+      "DOCUMENT_BUCKET": {
+       "Fn::ImportValue": "NyayaStorageStack:ExportsOutputRefDocumentBucketAE41E5A9880EA18D"
+      }
+     }
+    },
+    "Handler": "index.handler",
+    "MemorySize": 512,
+    "Role": {
+     "Fn::GetAtt": [
+      "UploadHandlerServiceRole8CD4AA9A",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs20.x",
+    "Timeout": 30
+   },
+   "DependsOn": [
+    "UploadHandlerServiceRoleDefaultPolicy63BF30CF",
+    "UploadHandlerServiceRole8CD4AA9A"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "NyayaComputeStack/UploadHandler/Resource",
+    "aws:asset:path": "asset.dd93fca1a44d4ae3660a465456cdc583b3e576aee3ab35d65763d2254ba850da",
+    "aws:asset:is-bundled": true,
+    "aws:asset:property": "Code"
+   }
+  },
+  "ListDocumentsServiceRole2A81AD55": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaComputeStack/ListDocuments/ServiceRole/Resource"
+   }
+  },
+  "ListDocumentsServiceRoleDefaultPolicyB97E1F4C": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "kms:Decrypt",
+        "kms:DescribeKey"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttNyayaEncryptionKeyDC0393EAArnA874BC43"
+       }
+      },
+      {
+       "Action": [
+        "dynamodb:BatchGetItem",
+        "dynamodb:Query",
+        "dynamodb:GetItem",
+        "dynamodb:Scan",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:DescribeTable"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttDocumentsTable7E808EE5Arn0820EA25"
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttDocumentsTable7E808EE5Arn0820EA25"
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "dynamodb:GetRecords",
+        "dynamodb:GetShardIterator"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttDocumentsTable7E808EE5Arn0820EA25"
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttDocumentsTable7E808EE5Arn0820EA25"
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "ListDocumentsServiceRoleDefaultPolicyB97E1F4C",
+    "Roles": [
+     {
+      "Ref": "ListDocumentsServiceRole2A81AD55"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaComputeStack/ListDocuments/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "ListDocuments42FD3731": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-185472107623-us-east-1",
+     "S3Key": "f6cad21bba3914c9f5aff41117813a2d3fa2db23d6505917b0be8f642b9f1b42.zip"
+    },
+    "Environment": {
+     "Variables": {
+      "DOCUMENTS_TABLE": {
+       "Fn::ImportValue": "NyayaStorageStack:ExportsOutputRefDocumentsTable7E808EE5AF045745"
+      }
+     }
+    },
+    "Handler": "lambda_function.handler",
+    "MemorySize": 512,
+    "Role": {
+     "Fn::GetAtt": [
+      "ListDocumentsServiceRole2A81AD55",
+      "Arn"
+     ]
+    },
+    "Runtime": "python3.10",
+    "Timeout": 30
+   },
+   "DependsOn": [
+    "ListDocumentsServiceRoleDefaultPolicyB97E1F4C",
+    "ListDocumentsServiceRole2A81AD55"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "NyayaComputeStack/ListDocuments/Resource",
+    "aws:asset:path": "asset.f6cad21bba3914c9f5aff41117813a2d3fa2db23d6505917b0be8f642b9f1b42",
+    "aws:asset:is-bundled": false,
+    "aws:asset:property": "Code"
+   }
+  },
+  "GetUploadUrlServiceRole2446AE53": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaComputeStack/GetUploadUrl/ServiceRole/Resource"
+   }
+  },
+  "GetUploadUrlServiceRoleDefaultPolicyA46C2081": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "s3:PutObject",
+        "s3:PutObjectLegalHold",
+        "s3:PutObjectRetention",
+        "s3:PutObjectTagging",
+        "s3:PutObjectVersionTagging",
+        "s3:Abort*"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::Join": [
+         "",
+         [
+          {
+           "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttDocumentBucketAE41E5A9ArnF6A03022"
+          },
+          "/*"
+         ]
+        ]
+       }
+      },
+      {
+       "Action": [
+        "kms:Encrypt",
+        "kms:ReEncrypt*",
+        "kms:GenerateDataKey*",
+        "kms:Decrypt"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttNyayaEncryptionKeyDC0393EAArnA874BC43"
+       }
+      },
+      {
+       "Action": [
+        "dynamodb:BatchWriteItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:DescribeTable"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttDocumentsTable7E808EE5Arn0820EA25"
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttDocumentsTable7E808EE5Arn0820EA25"
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "kms:Decrypt",
+        "kms:DescribeKey",
+        "kms:Encrypt",
+        "kms:ReEncrypt*",
+        "kms:GenerateDataKey*"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttNyayaEncryptionKeyDC0393EAArnA874BC43"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "GetUploadUrlServiceRoleDefaultPolicyA46C2081",
+    "Roles": [
+     {
+      "Ref": "GetUploadUrlServiceRole2446AE53"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaComputeStack/GetUploadUrl/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "GetUploadUrl9DDEF208": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-185472107623-us-east-1",
+     "S3Key": "b025a5f2988ea32caef7867fa2a5333ff674149223678da1ef89817961471f03.zip"
+    },
+    "Environment": {
+     "Variables": {
+      "DOCUMENTS_TABLE": {
+       "Fn::ImportValue": "NyayaStorageStack:ExportsOutputRefDocumentsTable7E808EE5AF045745"
+      },
+      "DOCUMENT_BUCKET": {
+       "Fn::ImportValue": "NyayaStorageStack:ExportsOutputRefDocumentBucketAE41E5A9880EA18D"
+      }
+     }
+    },
+    "Handler": "lambda_function.handler",
+    "MemorySize": 512,
+    "Role": {
+     "Fn::GetAtt": [
+      "GetUploadUrlServiceRole2446AE53",
+      "Arn"
+     ]
+    },
+    "Runtime": "python3.10",
+    "Timeout": 30
+   },
+   "DependsOn": [
+    "GetUploadUrlServiceRoleDefaultPolicyA46C2081",
+    "GetUploadUrlServiceRole2446AE53"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "NyayaComputeStack/GetUploadUrl/Resource",
+    "aws:asset:path": "asset.b025a5f2988ea32caef7867fa2a5333ff674149223678da1ef89817961471f03",
+    "aws:asset:is-bundled": false,
+    "aws:asset:property": "Code"
+   }
+  },
+  "ContradictionAnalyzerServiceRole7C4F69B1": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaComputeStack/ContradictionAnalyzer/ServiceRole/Resource"
+   }
+  },
+  "ContradictionAnalyzerServiceRoleDefaultPolicy5DD82AC8": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "bedrock:InvokeModel",
+        "aws-marketplace:ViewSubscriptions",
+        "aws-marketplace:Subscribe"
+       ],
+       "Effect": "Allow",
+       "Resource": "*"
+      },
+      {
+       "Action": [
+        "kms:Decrypt",
+        "kms:DescribeKey"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttNyayaEncryptionKeyDC0393EAArnA874BC43"
+       }
+      },
+      {
+       "Action": [
+        "dynamodb:BatchGetItem",
+        "dynamodb:Query",
+        "dynamodb:GetItem",
+        "dynamodb:Scan",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:DescribeTable"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttDocumentsTable7E808EE5Arn0820EA25"
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttDocumentsTable7E808EE5Arn0820EA25"
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "dynamodb:GetRecords",
+        "dynamodb:GetShardIterator"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttDocumentsTable7E808EE5Arn0820EA25"
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttDocumentsTable7E808EE5Arn0820EA25"
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "dynamodb:BatchGetItem",
+        "dynamodb:Query",
+        "dynamodb:GetItem",
+        "dynamodb:Scan",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:BatchWriteItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:DescribeTable"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttAnalysesTableEF1B1690Arn0A476141"
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttAnalysesTableEF1B1690Arn0A476141"
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "kms:Decrypt",
+        "kms:DescribeKey",
+        "kms:Encrypt",
+        "kms:ReEncrypt*",
+        "kms:GenerateDataKey*"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttNyayaEncryptionKeyDC0393EAArnA874BC43"
+       }
+      },
+      {
+       "Action": [
+        "dynamodb:GetRecords",
+        "dynamodb:GetShardIterator"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttAnalysesTableEF1B1690Arn0A476141"
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttAnalysesTableEF1B1690Arn0A476141"
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "ContradictionAnalyzerServiceRoleDefaultPolicy5DD82AC8",
+    "Roles": [
+     {
+      "Ref": "ContradictionAnalyzerServiceRole7C4F69B1"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaComputeStack/ContradictionAnalyzer/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "ContradictionAnalyzer8ECA4235": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-185472107623-us-east-1",
+     "S3Key": "4c625faa60c1017fdabc661fa1494426025cef21f1e884e96d0997dc1172a4bc.zip"
+    },
+    "Environment": {
+     "Variables": {
+      "BEDROCK_REGION": "us-east-1",
+      "BEDROCK_MODEL_ID": "anthropic.claude-3-haiku-20240307-v1:0",
+      "DOCUMENTS_TABLE_NAME": {
+       "Fn::ImportValue": "NyayaStorageStack:ExportsOutputRefDocumentsTable7E808EE5AF045745"
+      },
+      "ANALYSES_TABLE_NAME": {
+       "Fn::ImportValue": "NyayaStorageStack:ExportsOutputRefAnalysesTableEF1B1690E622C2B0"
+      },
+      "OPENSEARCH_ENDPOINT": "",
+      "OPENSEARCH_USER": "admin",
+      "OPENSEARCH_PASSWORD": "admin"
+     }
+    },
+    "Handler": "index.handler",
+    "MemorySize": 2048,
+    "Role": {
+     "Fn::GetAtt": [
+      "ContradictionAnalyzerServiceRole7C4F69B1",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs18.x",
+    "Timeout": 300
+   },
+   "DependsOn": [
+    "ContradictionAnalyzerServiceRoleDefaultPolicy5DD82AC8",
+    "ContradictionAnalyzerServiceRole7C4F69B1"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "NyayaComputeStack/ContradictionAnalyzer/Resource",
+    "aws:asset:path": "asset.4c625faa60c1017fdabc661fa1494426025cef21f1e884e96d0997dc1172a4bc",
+    "aws:asset:is-bundled": true,
+    "aws:asset:property": "Code"
+   }
+  },
+  "LegalResearchHandlerServiceRole77E90EAA": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaComputeStack/LegalResearchHandler/ServiceRole/Resource"
+   }
+  },
+  "LegalResearchHandlerEFB2C619": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-185472107623-us-east-1",
+     "S3Key": "f45122d706cff0dccf9020fa8c2156c23086b1c347f2706beee1eb839897cdcd.zip"
+    },
+    "Environment": {
+     "Variables": {
+      "KNOWLEDGE_BASE_ID": "",
+      "OPENSEARCH_COLLECTION_ARN": "",
+      "OPENSEARCH_VECTOR_INDEX": "nyaya-legal-index",
+      "LEGAL_BUCKET_NAME": "nyaya-legal-kb"
+     }
+    },
+    "Handler": "lambda_function.lambda_handler",
+    "MemorySize": 2048,
+    "Role": {
+     "Fn::GetAtt": [
+      "LegalResearchHandlerServiceRole77E90EAA",
+      "Arn"
+     ]
+    },
+    "Runtime": "python3.10",
+    "Timeout": 120
+   },
+   "DependsOn": [
+    "LegalResearchHandlerServiceRole77E90EAA"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "NyayaComputeStack/LegalResearchHandler/Resource",
+    "aws:asset:path": "asset.f45122d706cff0dccf9020fa8c2156c23086b1c347f2706beee1eb839897cdcd",
+    "aws:asset:is-bundled": false,
+    "aws:asset:property": "Code"
+   }
+  },
+  "DraftGeneratorServiceRole365F9F51": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaComputeStack/DraftGenerator/ServiceRole/Resource"
+   }
+  },
+  "DraftGenerator9EC516C6": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-185472107623-us-east-1",
+     "S3Key": "4ed92dce5d5c21ed5b04b57a9539c697ff59bb46e8c0fab42471eee1b67b429c.zip"
+    },
+    "Handler": "index.handler",
+    "MemorySize": 2048,
+    "Role": {
+     "Fn::GetAtt": [
+      "DraftGeneratorServiceRole365F9F51",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs18.x",
+    "Timeout": 180
+   },
+   "DependsOn": [
+    "DraftGeneratorServiceRole365F9F51"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "NyayaComputeStack/DraftGenerator/Resource",
+    "aws:asset:path": "asset.4ed92dce5d5c21ed5b04b57a9539c697ff59bb46e8c0fab42471eee1b67b429c",
+    "aws:asset:is-bundled": true,
+    "aws:asset:property": "Code"
+   }
+  },
+  "TranslationHandlerServiceRoleA9DE1EF0": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaComputeStack/TranslationHandler/ServiceRole/Resource"
+   }
+  },
+  "TranslationHandler135068CC": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-185472107623-us-east-1",
+     "S3Key": "b0bfe49e846ef941787170acb53c2b1284254b698bd1d9eec84464171b8fba88.zip"
+    },
+    "Handler": "index.handler",
+    "MemorySize": 1024,
+    "Role": {
+     "Fn::GetAtt": [
+      "TranslationHandlerServiceRoleA9DE1EF0",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs18.x",
+    "Timeout": 120
+   },
+   "DependsOn": [
+    "TranslationHandlerServiceRoleA9DE1EF0"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "NyayaComputeStack/TranslationHandler/Resource",
+    "aws:asset:path": "asset.b0bfe49e846ef941787170acb53c2b1284254b698bd1d9eec84464171b8fba88",
+    "aws:asset:is-bundled": true,
+    "aws:asset:property": "Code"
+   }
+  },
+  "DraftStorageHandlerServiceRole40B6257E": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaComputeStack/DraftStorageHandler/ServiceRole/Resource"
+   }
+  },
+  "DraftStorageHandlerServiceRoleDefaultPolicy725958C9": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "s3:GetObject*",
+        "s3:GetBucket*",
+        "s3:List*",
+        "s3:DeleteObject*",
+        "s3:PutObject",
+        "s3:PutObjectLegalHold",
+        "s3:PutObjectRetention",
+        "s3:PutObjectTagging",
+        "s3:PutObjectVersionTagging",
+        "s3:Abort*"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttDocumentBucketAE41E5A9ArnF6A03022"
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttDocumentBucketAE41E5A9ArnF6A03022"
+           },
+           "/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "kms:Decrypt",
+        "kms:DescribeKey",
+        "kms:Encrypt",
+        "kms:ReEncrypt*",
+        "kms:GenerateDataKey*"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttNyayaEncryptionKeyDC0393EAArnA874BC43"
+       }
+      },
+      {
+       "Action": [
+        "dynamodb:BatchGetItem",
+        "dynamodb:Query",
+        "dynamodb:GetItem",
+        "dynamodb:Scan",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:BatchWriteItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:DescribeTable"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttDraftsTable8090DF58ArnB283BA74"
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttDraftsTable8090DF58ArnB283BA74"
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "dynamodb:GetRecords",
+        "dynamodb:GetShardIterator"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttDraftsTable8090DF58ArnB283BA74"
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttDraftsTable8090DF58ArnB283BA74"
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "DraftStorageHandlerServiceRoleDefaultPolicy725958C9",
+    "Roles": [
+     {
+      "Ref": "DraftStorageHandlerServiceRole40B6257E"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaComputeStack/DraftStorageHandler/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "DraftStorageHandler01BF556B": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-185472107623-us-east-1",
+     "S3Key": "ea0da34b5afe8e6084cbd063d2344bdc0f74f775eeeb53d7c826b2a495e88ca7.zip"
+    },
+    "Environment": {
+     "Variables": {
+      "DRAFTS_TABLE": {
+       "Fn::ImportValue": "NyayaStorageStack:ExportsOutputRefDraftsTable8090DF58B2BD174D"
+      },
+      "DRAFTS_BUCKET": {
+       "Fn::ImportValue": "NyayaStorageStack:ExportsOutputRefDocumentBucketAE41E5A9880EA18D"
+      }
+     }
+    },
+    "Handler": "index.handler",
+    "MemorySize": 512,
+    "Role": {
+     "Fn::GetAtt": [
+      "DraftStorageHandlerServiceRole40B6257E",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs18.x",
+    "Timeout": 120
+   },
+   "DependsOn": [
+    "DraftStorageHandlerServiceRoleDefaultPolicy725958C9",
+    "DraftStorageHandlerServiceRole40B6257E"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "NyayaComputeStack/DraftStorageHandler/Resource",
+    "aws:asset:path": "asset.ea0da34b5afe8e6084cbd063d2344bdc0f74f775eeeb53d7c826b2a495e88ca7",
+    "aws:asset:is-bundled": true,
+    "aws:asset:property": "Code"
+   }
+  },
+  "TemplateManagerHandlerServiceRoleB7E461A2": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaComputeStack/TemplateManagerHandler/ServiceRole/Resource"
+   }
+  },
+  "TemplateManagerHandlerServiceRoleDefaultPolicyADF2EDCC": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "kms:Decrypt",
+        "kms:DescribeKey"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttNyayaEncryptionKeyDC0393EAArnA874BC43"
+       }
+      },
+      {
+       "Action": [
+        "dynamodb:BatchGetItem",
+        "dynamodb:Query",
+        "dynamodb:GetItem",
+        "dynamodb:Scan",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:DescribeTable"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttTemplatesTable3F253039ArnF1DF357E"
+       }
+      },
+      {
+       "Action": [
+        "dynamodb:GetRecords",
+        "dynamodb:GetShardIterator"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttTemplatesTable3F253039ArnF1DF357E"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "TemplateManagerHandlerServiceRoleDefaultPolicyADF2EDCC",
+    "Roles": [
+     {
+      "Ref": "TemplateManagerHandlerServiceRoleB7E461A2"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaComputeStack/TemplateManagerHandler/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "TemplateManagerHandlerCC67121F": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-185472107623-us-east-1",
+     "S3Key": "cb10019969bf6dace09b2031f1e7cf8fff6f4b0cf44da635519b56c8a6be1b77.zip"
+    },
+    "Environment": {
+     "Variables": {
+      "TEMPLATES_TABLE": {
+       "Fn::ImportValue": "NyayaStorageStack:ExportsOutputRefTemplatesTable3F2530396272C7B9"
+      }
+     }
+    },
+    "Handler": "index.handler",
+    "MemorySize": 256,
+    "Role": {
+     "Fn::GetAtt": [
+      "TemplateManagerHandlerServiceRoleB7E461A2",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs18.x",
+    "Timeout": 60
+   },
+   "DependsOn": [
+    "TemplateManagerHandlerServiceRoleDefaultPolicyADF2EDCC",
+    "TemplateManagerHandlerServiceRoleB7E461A2"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "NyayaComputeStack/TemplateManagerHandler/Resource",
+    "aws:asset:path": "asset.cb10019969bf6dace09b2031f1e7cf8fff6f4b0cf44da635519b56c8a6be1b77",
+    "aws:asset:is-bundled": true,
+    "aws:asset:property": "Code"
+   }
+  },
+  "GlossaryManagerHandlerServiceRole45459D8C": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaComputeStack/GlossaryManagerHandler/ServiceRole/Resource"
+   }
+  },
+  "GlossaryManagerHandlerServiceRoleDefaultPolicy44E55D05": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "kms:Decrypt",
+        "kms:DescribeKey"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttNyayaEncryptionKeyDC0393EAArnA874BC43"
+       }
+      },
+      {
+       "Action": [
+        "dynamodb:BatchGetItem",
+        "dynamodb:Query",
+        "dynamodb:GetItem",
+        "dynamodb:Scan",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:DescribeTable"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttGlossaryTableD690AA6EArnD5289A84"
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttGlossaryTableD690AA6EArnD5289A84"
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "dynamodb:GetRecords",
+        "dynamodb:GetShardIterator"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttGlossaryTableD690AA6EArnD5289A84"
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::ImportValue": "NyayaStorageStack:ExportsOutputFnGetAttGlossaryTableD690AA6EArnD5289A84"
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "GlossaryManagerHandlerServiceRoleDefaultPolicy44E55D05",
+    "Roles": [
+     {
+      "Ref": "GlossaryManagerHandlerServiceRole45459D8C"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaComputeStack/GlossaryManagerHandler/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "GlossaryManagerHandlerA1A310EC": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-185472107623-us-east-1",
+     "S3Key": "bea04000eb649d3c76e61cf9dc62a194e7776722d1403c3c169f45619ab870fb.zip"
+    },
+    "Environment": {
+     "Variables": {
+      "GLOSSARY_TABLE": {
+       "Fn::ImportValue": "NyayaStorageStack:ExportsOutputRefGlossaryTableD690AA6E7723BB45"
+      }
+     }
+    },
+    "Handler": "index.handler",
+    "MemorySize": 256,
+    "Role": {
+     "Fn::GetAtt": [
+      "GlossaryManagerHandlerServiceRole45459D8C",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs18.x",
+    "Timeout": 60
+   },
+   "DependsOn": [
+    "GlossaryManagerHandlerServiceRoleDefaultPolicy44E55D05",
+    "GlossaryManagerHandlerServiceRole45459D8C"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "NyayaComputeStack/GlossaryManagerHandler/Resource",
+    "aws:asset:path": "asset.bea04000eb649d3c76e61cf9dc62a194e7776722d1403c3c169f45619ab870fb",
+    "aws:asset:is-bundled": true,
+    "aws:asset:property": "Code"
+   }
+  },
+  "CDKMetadata": {
+   "Type": "AWS::CDK::Metadata",
+   "Properties": {
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/z2OQQ6CMBBFz8J+GKXoAYTEpTFwADKUQgqlTZwiMU3vboDo6r2/+D9foLhkeE5o5VR2U2p0i6H2JCeglZtgaG47aqzr1Mj42HFfrPTaWdA0Y6icUVD2dufTGS0/WzwsAucNMSvPeNsAnGOxyEn5gljBMY+h7O1/9Scxwl6pPQ3aDhG2Ezjy6S2uKDBLRtY6fS3W61lhdfALhqaGkNAAAAA="
+   },
+   "Metadata": {
+    "aws:cdk:path": "NyayaComputeStack/CDKMetadata/Default"
+   }
+  }
+ },
+ "Outputs": {
+  "ExportsOutputFnGetAttUploadHandler4CB020C5Arn84E57C1A": {
+   "Value": {
+    "Fn::GetAtt": [
+     "UploadHandler4CB020C5",
+     "Arn"
+    ]
+   },
+   "Export": {
+    "Name": "NyayaComputeStack:ExportsOutputFnGetAttUploadHandler4CB020C5Arn84E57C1A"
+   }
+  },
+  "ExportsOutputFnGetAttListDocuments42FD3731Arn8F487C19": {
+   "Value": {
+    "Fn::GetAtt": [
+     "ListDocuments42FD3731",
+     "Arn"
+    ]
+   },
+   "Export": {
+    "Name": "NyayaComputeStack:ExportsOutputFnGetAttListDocuments42FD3731Arn8F487C19"
+   }
+  },
+  "ExportsOutputFnGetAttGetUploadUrl9DDEF208ArnF126400E": {
+   "Value": {
+    "Fn::GetAtt": [
+     "GetUploadUrl9DDEF208",
+     "Arn"
+    ]
+   },
+   "Export": {
+    "Name": "NyayaComputeStack:ExportsOutputFnGetAttGetUploadUrl9DDEF208ArnF126400E"
+   }
+  },
+  "ExportsOutputFnGetAttContradictionAnalyzer8ECA4235ArnB9C2FE52": {
+   "Value": {
+    "Fn::GetAtt": [
+     "ContradictionAnalyzer8ECA4235",
+     "Arn"
+    ]
+   },
+   "Export": {
+    "Name": "NyayaComputeStack:ExportsOutputFnGetAttContradictionAnalyzer8ECA4235ArnB9C2FE52"
+   }
+  },
+  "ExportsOutputFnGetAttLegalResearchHandlerEFB2C619Arn95B37AB9": {
+   "Value": {
+    "Fn::GetAtt": [
+     "LegalResearchHandlerEFB2C619",
+     "Arn"
+    ]
+   },
+   "Export": {
+    "Name": "NyayaComputeStack:ExportsOutputFnGetAttLegalResearchHandlerEFB2C619Arn95B37AB9"
+   }
+  },
+  "ExportsOutputFnGetAttDraftGenerator9EC516C6ArnDD8A6FA9": {
+   "Value": {
+    "Fn::GetAtt": [
+     "DraftGenerator9EC516C6",
+     "Arn"
+    ]
+   },
+   "Export": {
+    "Name": "NyayaComputeStack:ExportsOutputFnGetAttDraftGenerator9EC516C6ArnDD8A6FA9"
+   }
+  },
+  "ExportsOutputFnGetAttTranslationHandler135068CCArn9EDC30F4": {
+   "Value": {
+    "Fn::GetAtt": [
+     "TranslationHandler135068CC",
+     "Arn"
+    ]
+   },
+   "Export": {
+    "Name": "NyayaComputeStack:ExportsOutputFnGetAttTranslationHandler135068CCArn9EDC30F4"
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

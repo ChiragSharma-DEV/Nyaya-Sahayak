@@ -1,0 +1,37 @@
+
+E:\Nyaya S\Nyaya-Sahayak\src\features\contradiction-analysis\components\ContradictionReportViewer.tsx
+   14:1   error  `@mui/material/Typography` import should occur before import of `react`                                             import/order
+   15:1   error  `@mui/material/Paper` import should occur before import of `react`                                                  import/order
+   16:1   error  `@mui/material/Stack` import should occur before import of `react`                                                  import/order
+   17:1   error  `@mui/material/Chip` import should occur before import of `react`                                                   import/order
+   18:1   error  `@mui/material/AccordionSummary` import should occur before import of `@mui/material/Box`                           import/order
+   19:1   error  `@mui/material/AccordionDetails` import should occur before import of `@mui/material/Box`                           import/order
+   20:1   error  `@mui/material/Divider` import should occur before import of `react`                                                import/order
+   21:1   error  `@mui/material/Grid` import should occur before import of `react`                                                   import/order
+   22:1   error  `@mui/material/Tooltip` import should occur before import of `react`                                                import/order
+   23:1   error  `@mui/material/Collapse` import should occur before import of `react`                                               import/order
+   24:1   error  `@mui/material/Button` import should occur before import of `react`                                                 import/order
+   25:1   error  `@mui/material/IconButton` import should occur before import of `react`                                             import/order
+   25:8   error  'IconButton' is defined but never used                                                                              @typescript-eslint/no-unused-vars
+   26:1   error  `@mui/material/List` import should occur before import of `react`                                                   import/order
+   27:1   error  `@mui/material/ListItem` import should occur before import of `react`                                               import/order
+   28:1   error  `@mui/material/ListItemButton` import should occur before import of `react`                                         import/order
+   29:1   error  `@mui/material/ListItemIcon` import should occur before import of `react`                                           import/order
+   30:1   error  `@mui/material/ListItemText` import should occur before import of `react`                                           import/order
+   31:1   error  `@mui/icons-material/ReceiptLong` import should occur before import of `@mui/icons-material/WarningAmber`           import/order
+   32:1   error  `@mui/icons-material/OpenInNew` import should occur before import of `@mui/icons-material/WarningAmber`             import/order
+  134:24  error  Returning a void expression from an arrow function shorthand is forbidden. Please add braces to the arrow function  @typescript-eslint/no-confusing-void-expression
+  257:36  error  Returning a void expression from an arrow function shorthand is forbidden. Please add braces to the arrow function  @typescript-eslint/no-confusing-void-expression
+  265:36  error  Returning a void expression from an arrow function shorthand is forbidden. Please add braces to the arrow function  @typescript-eslint/no-confusing-void-expression
+  293:25  error  Template literal expression is unnecessary and can be simplified                                                    @typescript-eslint/no-unnecessary-template-expression
+  299:25  error  Template literal expression is unnecessary and can be simplified                                                    @typescript-eslint/no-unnecessary-template-expression
+  305:25  error  Template literal expression is unnecessary and can be simplified                                                    @typescript-eslint/no-unnecessary-template-expression
+
+E:\Nyaya S\Nyaya-Sahayak\src\features\contradiction-analysis\pages\ContradictionAnalysisReportPage.tsx
+  1:1  error  There should be no empty line within import group                                                           import/order
+  1:1  error  `react-router-dom` import should occur after import of `react`                                              import/order
+  3:1  error  `@mui/icons-material/KeyboardArrowDown` import should occur after import of `@mui/icons-material/Download`  import/order
+
+✖ 29 problems (29 errors, 0 warnings)
+  28 errors and 0 warnings potentially fixable with the `--fix` option.
+
